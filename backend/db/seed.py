@@ -18,6 +18,10 @@ ZONES = {
 
 
 def seed_database():
+    if store.users.values():
+        print("[GigArmor] Database already populated. Skipping seed.")
+        return
+        
     _seed_users()
     _seed_workers()
     _seed_policies()

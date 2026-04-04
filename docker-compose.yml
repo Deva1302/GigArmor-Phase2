@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      - MONGO_URI=${MONGO_URI:-mongodb://mongodb:27017/gigarmor}
+      - GIGARMOR_SECRET=${GIGARMOR_SECRET:-gigarmor-dev-secret-change-in-production}
+    depends_on:
+      - mongodb
+    networks:
+      - gigarmor-network
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - gigarmor-network
+
+  mongodb:
+    image: mongo:7
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=admin
+      - MONGO_INITDB_ROOT_PASSWORD=password
+    networks:
+      - gigarmor-network
+
+volumes:
+  mongodb_data:
+
+networks:
+  gigarmor-network:
+    driver: bridge
